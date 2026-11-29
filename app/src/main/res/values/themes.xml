@@ -1,0 +1,17 @@
+<resources>
+    <!-- Tema base de la ventana. La app abre en modo oscuro "Neo-Banca", así que la ventana
+         también es oscura para que no haya un destello blanco antes de que Compose dibuje. -->
+    <style name="Theme.ClpConversor" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Pantalla de inicio (librería core-splashscreen; en Android 12+ usa la API del sistema). -->
+    <style name="Theme.ClpConversor.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon_animated</item>
+        <item name="windowSplashScreenAnimationDuration">700</item>
+        <item name="postSplashScreenTheme">@style/Theme.ClpConversor</item>
+    </style>
+</resources>

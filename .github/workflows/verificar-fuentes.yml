@@ -1,0 +1,48 @@
+name: Verificar fuentes de datos
+
+# Se ejecuta a mano (pestaña Actions > Verificar fuentes de datos > Run workflow).
+# Muestra cómo responden hoy las APIs que usa la app, para detectar cambios de formato.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuentes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: mindicador.cl (fuente principal)
+        run: |
+          for c in uf utm ivp dolar euro libra_cobre ipc tpm imacec tasa_desempleo; do
+            echo "== $c"
+            curl -sS --max-time 20 "https://mindicador.cl/api/$c" \
+              | jq -c '{codigo, unidad_medida, n: (.serie | length), primeros: (.serie[:3])}' || echo "falló $c"
+          done
+          echo "== uf del año (serie anual)"
+          curl -sS --max-time 20 "https://mindicador.cl/api/uf/$(date +%Y)" \
+            | jq -c '{n: (.serie | length), mas_nuevo: .serie[0], mas_antiguo: .serie[-1]}' || echo "falló"
+          echo "== uf de hoy (por fecha)"
+          curl -sS --max-time 20 "https://mindicador.cl/api/uf/$(date +%d-%m-%Y)" | jq -c '.serie' || echo "falló"
+
+      - name: findic.cl (respaldo)
+        run: |
+          echo "== uf"
+          curl -sS --max-time 20 "https://findic.cl/api/uf" | jq -c '{n: (.serie | length), primeros: (.serie[:2])}' || echo "falló"
+          echo "== uf del año"
+          curl -sS --max-time 20 "https://findic.cl/api/uf/$(date +%Y)" | jq -c '{n: (.serie | length), mas_nuevo: .serie[0]}' || echo "falló"
+
+      - name: open.er-api.com (divisas)
+        run: |
+          curl -sS --max-time 20 "https://open.er-api.com/v6/latest/USD" \
+            | jq -c '{result, time_last_update_utc, CLP: .rates.CLP, ARS: .rates.ARS, BRL: .rates.BRL, PEN: .rates.PEN, BOB: .rates.BOB, MXN: .rates.MXN, COP: .rates.COP, GBP: .rates.GBP, CNY: .rates.CNY, JPY: .rates.JPY}'
+
+      - name: gold-api.com (oro y plata)
+        run: |
+          curl -sS --max-time 20 "https://api.gold-api.com/price/XAU" | jq -c .
+          curl -sS --max-time 20 "https://api.gold-api.com/price/XAG" | jq -c .
+
+      - name: CoinGecko (cripto)
+        run: |
+          curl -sS --max-time 20 "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,tether&vs_currencies=clp&include_24hr_change=true" | jq -c .

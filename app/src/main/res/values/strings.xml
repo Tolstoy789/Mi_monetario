@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">CLP Conversor</string>
+    <string name="widget_description">Tus indicadores en pesos chilenos. Elige hasta 6 y su orden.</string>
+    <string name="widget_preview_title">CLP hoy</string>
+    <string name="tile_label">Dólar hoy</string>
+
+    <!-- Accesos directos (corto: hasta 10 caracteres; largo: hasta 25) -->
+    <string name="shortcut_usd_short">Dólar</string>
+    <string name="shortcut_usd_long">Convertir dólares</string>
+    <string name="shortcut_uf_short">UF</string>
+    <string name="shortcut_uf_long">Convertir UF</string>
+    <string name="shortcut_boleta_short">Boleta</string>
+    <string name="shortcut_boleta_long">Boleta de honorarios</string>
+    <string name="shortcut_sueldo_short">Sueldo</string>
+    <string name="shortcut_sueldo_long">Sueldo líquido</string>
+</resources>

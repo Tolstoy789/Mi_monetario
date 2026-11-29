@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Accesos directos al mantener presionado el ícono de la app. Los extras los lee LaunchIntents. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_usd"
+        android:shortcutId="convert_usd"
+        android:shortcutLongLabel="@string/shortcut_usd_long"
+        android:shortcutShortLabel="@string/shortcut_usd_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="cl.clpconversor.MainActivity"
+            android:targetPackage="cl.clpconversor">
+            <extra android:name="open" android:value="convert" />
+            <extra android:name="instrument" android:value="USD" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_uf"
+        android:shortcutId="convert_uf"
+        android:shortcutLongLabel="@string/shortcut_uf_long"
+        android:shortcutShortLabel="@string/shortcut_uf_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="cl.clpconversor.MainActivity"
+            android:targetPackage="cl.clpconversor">
+            <extra android:name="open" android:value="convert" />
+            <extra android:name="instrument" android:value="UF" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_receipt"
+        android:shortcutId="tool_boleta"
+        android:shortcutLongLabel="@string/shortcut_boleta_long"
+        android:shortcutShortLabel="@string/shortcut_boleta_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="cl.clpconversor.MainActivity"
+            android:targetPackage="cl.clpconversor">
+            <extra android:name="open" android:value="tool" />
+            <extra android:name="tool" android:value="HONORARIOS" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_salary"
+        android:shortcutId="tool_sueldo"
+        android:shortcutLongLabel="@string/shortcut_sueldo_long"
+        android:shortcutShortLabel="@string/shortcut_sueldo_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="cl.clpconversor.MainActivity"
+            android:targetPackage="cl.clpconversor">
+            <extra android:name="open" android:value="tool" />
+            <extra android:name="tool" android:value="SUELDO" />
+        </intent>
+    </shortcut>
+</shortcuts>

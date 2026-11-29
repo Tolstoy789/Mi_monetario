@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Respaldo en la nube y traspaso entre teléfonos (Android 12+): ajustes, alertas, favoritos,
+     perfil de sueldo e historial. Se excluye sólo la base interna de WorkManager. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="androidx.work.workdb" />
+        <exclude domain="database" path="androidx.work.workdb-shm" />
+        <exclude domain="database" path="androidx.work.workdb-wal" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="androidx.work.workdb" />
+        <exclude domain="database" path="androidx.work.workdb-shm" />
+        <exclude domain="database" path="androidx.work.workdb-wal" />
+    </device-transfer>
+</data-extraction-rules>
