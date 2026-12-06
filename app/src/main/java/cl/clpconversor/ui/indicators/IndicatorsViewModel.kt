@@ -50,7 +50,7 @@ class IndicatorsViewModel @Inject constructor(
             Instrument.entries.map { instrument ->
                 repository.observeHistory(instrument, 7).map { points -> instrument to points.map { it.valueClp } }
             },
-        ) { pairs -> pairs.toMap() }
+        ) { pairs: Array<Pair<Instrument, List<Double>>> -> pairs.toMap() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** IPC, TPM, Imacec y desempleo con sus últimos 12 datos. */
