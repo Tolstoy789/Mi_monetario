@@ -55,8 +55,12 @@ object NetworkModule {
     @Provides
     @Singleton
     @Named(ChileIndicatorsSource.PRIMARY)
-    fun provideMindicador(client: OkHttpClient, json: Json): ChileIndicatorsApi =
-        retrofit("https://mindicador.cl/", client, json).create(ChileIndicatorsApi::class.java)
+    fun provideMindicador(client: OkHttpClient, json: Json): ChileIndicatorsApi {
+        // mindicador.cl a veces deja la conexión colgada sin responder: se corta a los
+        // 8 s para pasar pronto a findic.cl en vez de esperar el timeout general.
+        val fast = client.newBuilder().callTimeout(8, TimeUnit.SECONDS).build()
+        return retrofit("https://mindicador.cl/", fast, json).create(ChileIndicatorsApi::class.java)
+    }
 
     @Provides
     @Singleton
