@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -55,6 +56,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -226,26 +231,19 @@ private fun HeroConverter(
                         maxLines = 1,
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CurrencySelector(state.from, onPickSource)
-                    Spacer(Modifier.width(12.dp))
-                    val text = (if (state.from == null) "$ " else "") + state.inputDisplay
-                    // Seleccionado = fondo de color, como texto marcado: la próxima tecla lo reemplaza.
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                        Text(
-                            text = text,
-                            style = AmountStyles.heroFor(text),
-                            color = c.textPrimary,
-                            maxLines = 1,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (state.replacing) c.accent.copy(alpha = 0.22f) else Color.Transparent)
-                                .clickable(role = Role.Button, onClickLabel = "Escribir otro monto", onClick = onSelectAmount)
-                                .padding(horizontal = 6.dp),
-                        )
-                    }
-                }
+                CurrencySelector(state.from, onPickSource)
+                // El monto va en su propia línea, a todo el ancho, y se achica para caber entero.
+                // Seleccionado = fondo de color, como texto marcado: la próxima tecla lo reemplaza.
+                FitAmount(
+                    text = (if (state.from == null) "$ " else "") + state.inputDisplay,
+                    color = c.textPrimary,
+                    modifier = Modifier.fillMaxWidth(),
+                    textModifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (state.replacing) c.accent.copy(alpha = 0.22f) else Color.Transparent)
+                        .clickable(role = Role.Button, onClickLabel = "Escribir otro monto", onClick = onSelectAmount)
+                        .padding(horizontal = 6.dp),
+                )
             }
             // Destino
             Column(
@@ -256,22 +254,16 @@ private fun HeroConverter(
                     Text("RECIBES", style = AmountStyles.Eyebrow, color = c.textSecondary, modifier = Modifier.weight(1f))
                     state.rateLabel?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.textSecondary) }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CurrencySelector(state.to, onPickTarget)
-                    Spacer(Modifier.width(12.dp))
-                    if (isLoading) {
-                        SkeletonBlock(Modifier.weight(1f), height = 36.dp)
-                    } else {
-                        val text = state.resultDisplay?.let { if (state.to == null) "$ $it" else it } ?: "—"
-                        Text(
-                            text = text,
-                            style = AmountStyles.heroFor(text),
-                            color = c.textPrimary,
-                            maxLines = 1,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                CurrencySelector(state.to, onPickTarget)
+                if (isLoading) {
+                    SkeletonBlock(Modifier.fillMaxWidth(), height = 36.dp)
+                } else {
+                    FitAmount(
+                        text = state.resultDisplay?.let { if (state.to == null) "$ $it" else it } ?: "—",
+                        color = c.textPrimary,
+                        modifier = Modifier.fillMaxWidth(),
+                        textModifier = Modifier.padding(horizontal = 6.dp),
+                    )
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     ActionPill(Icons.Outlined.Public, "Ver en todas", enabled = state.result != null, onClick = onShowAll)
@@ -303,6 +295,39 @@ private fun HeroConverter(
         ) {
             Icon(Icons.Rounded.SwapVert, contentDescription = "Invertir monedas", tint = c.onAccent, modifier = Modifier.size(24.dp).rotate(rotation))
         }
+    }
+}
+
+/**
+ * Monto grande en una sola línea que se achica hasta caber completo.
+ * Sin esto, un número largo se cortaba en un punto de miles y se veía solo una parte.
+ */
+@Composable
+private fun FitAmount(text: String, color: Color, modifier: Modifier = Modifier, textModifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier, contentAlignment = Alignment.CenterEnd) {
+        // Descuenta el relleno horizontal del texto (6 dp por lado) y un margen.
+        val available = constraints.maxWidth - with(density) { 16.dp.roundToPx() }
+        val style = remember(text, available) {
+            fun fits(style: TextStyle) =
+                measurer.measure(text, style, softWrap = false, maxLines = 1).size.width <= available
+            listOf(AmountStyles.Hero, AmountStyles.HeroCompact, AmountStyles.HeroSmall).firstOrNull(::fits)
+                ?: generateSequence(AmountStyles.HeroSmall) { s ->
+                    val size = s.fontSize.value - 2f
+                    if (size < 12f) null else s.copy(fontSize = size.sp, lineHeight = (size + 6f).sp)
+                }.firstOrNull(::fits)
+                ?: AmountStyles.HeroSmall.copy(fontSize = 12.sp, lineHeight = 18.sp)
+        }
+        Text(
+            text = text,
+            style = style,
+            color = color,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = TextAlign.End,
+            modifier = textModifier,
+        )
     }
 }
 
