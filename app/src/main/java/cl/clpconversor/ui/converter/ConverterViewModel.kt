@@ -33,6 +33,8 @@ data class ConverterUiState(
     val result: Double? = null,
     /** Chips de acceso rápido (Ajustes → Monedas favoritas). */
     val favorites: List<Instrument> = Instrument.DEFAULT_FAVORITES,
+    /** true = el monto está "seleccionado": la próxima tecla lo reemplaza en vez de agregarse al final. */
+    val replacing: Boolean = true,
 ) {
     val amount: Double get() = input.replace(',', '.').toDoubleOrNull() ?: 0.0
     val inputDisplay: String get() = ClpFormat.groupInput(input)
@@ -91,12 +93,14 @@ class ConverterViewModel @Inject constructor(
     private var touched = false
 
     private val input = savedState.getStateFlow(KEY_INPUT, ConverterUiState.DEFAULT_INPUT)
+    private val replacing = savedState.getStateFlow(KEY_REPLACE, true)
     private val from = savedState.getStateFlow<String?>(KEY_FROM, null)
     private val to = savedState.getStateFlow<String?>(KEY_TO, Instrument.UF.name)
 
     val uiState: StateFlow<ConverterUiState> = combine(
-        input, from, to, repository.observeQuotes(), settings.favorites,
-    ) { text, fromName, toName, quoteList, favorites ->
+        combine(input, replacing) { text, replace -> text to replace },
+        from, to, repository.observeQuotes(), settings.favorites,
+    ) { (text, replace), fromName, toName, quoteList, favorites ->
         val quotes = quoteList.associateBy { it.instrument }
         val fromI = fromName.toInstrument()
         val toI = toName.toInstrument()
@@ -108,6 +112,7 @@ class ConverterViewModel @Inject constructor(
             quotes = quotes,
             result = ConversionCalculator.convertBetween(amount, fromI, toI, quotes),
             favorites = favorites,
+            replacing = replace,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConverterUiState())
 
@@ -134,12 +139,22 @@ class ConverterViewModel @Inject constructor(
 
     private val maxDecimals: Int get() = from.value.toInstrument()?.unitDecimals ?: 2
 
-    private fun setInput(raw: String) {
+    private fun setInput(raw: String, replaceNext: Boolean = false) {
         touched = true
         savedState[KEY_INPUT] = raw
+        savedState[KEY_REPLACE] = replaceNext
+    }
+
+    /** Tocar el monto lo selecciona: lo siguiente que se escriba lo reemplaza. */
+    fun onSelectAmount() {
+        savedState[KEY_REPLACE] = true
     }
 
     fun onDigit(d: Char) {
+        if (replacing.value) {
+            setInput(d.toString())
+            return
+        }
         val raw = input.value
         val intPart = raw.substringBefore(',')
         when {
@@ -151,12 +166,20 @@ class ConverterViewModel @Inject constructor(
     }
 
     fun onComma() {
+        if (replacing.value) {
+            if (maxDecimals > 0) setInput("0,")
+            return
+        }
         val raw = input.value
         if (',' in raw || maxDecimals == 0) return
         setInput(if (raw.isEmpty()) "0," else "$raw,")
     }
 
     fun onBackspace() {
+        if (replacing.value) {
+            setInput("0")
+            return
+        }
         val raw = input.value
         setInput(if (raw.length <= 1) "0" else raw.dropLast(1))
     }
@@ -174,7 +197,7 @@ class ConverterViewModel @Inject constructor(
         val state = uiState.value
         val newFrom = state.to
         val newTo = state.from
-        state.result?.let { setInput(ClpFormat.toRawInput(it, newFrom?.unitDecimals ?: 0)) }
+        state.result?.let { setInput(ClpFormat.toRawInput(it, newFrom?.unitDecimals ?: 0), replaceNext = true) }
         savedState[KEY_FROM] = newFrom?.name
         savedState[KEY_TO] = newTo?.name
     }
@@ -204,13 +227,14 @@ class ConverterViewModel @Inject constructor(
         touched = true
         savedState[KEY_FROM] = instrument.name
         savedState[KEY_TO] = null
-        setInput("1")
+        setInput("1", replaceNext = true)
     }
 
     private companion object {
         const val KEY_INPUT = "input"
         const val KEY_FROM = "from"
         const val KEY_TO = "to"
+        const val KEY_REPLACE = "replace"
         const val MAX_INT_DIGITS = 13
         const val SAVE_DELAY_MS = 500L
     }

@@ -53,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -121,6 +122,7 @@ fun ConverterScreen(
                 onPickSource = { picker = PickerFor.SOURCE },
                 onPickTarget = { picker = PickerFor.TARGET },
                 onSwap = viewModel::onSwap,
+                onSelectAmount = viewModel::onSelectAmount,
                 onCopy = { state.resultDisplay?.let { copyToClipboard(context, it) } },
                 onShare = { state.shareText?.let { shareText(context, it) } },
                 onShowAll = { showAll = true },
@@ -202,6 +204,7 @@ private fun HeroConverter(
     onPickSource: () -> Unit,
     onPickTarget: () -> Unit,
     onSwap: () -> Unit,
+    onSelectAmount: () -> Unit,
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onShowAll: () -> Unit,
@@ -214,21 +217,34 @@ private fun HeroConverter(
                 Modifier.fillMaxWidth().clpCard().padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 22.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Row {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("TIENES", style = AmountStyles.Eyebrow, color = c.textSecondary, modifier = Modifier.weight(1f))
+                    Text(
+                        if (state.replacing) "Escribe con el teclado ↓" else "Toca el monto para cambiarlo",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textSecondary,
+                        maxLines = 1,
+                    )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CurrencySelector(state.from, onPickSource)
                     Spacer(Modifier.width(12.dp))
                     val text = (if (state.from == null) "$ " else "") + state.inputDisplay
-                    Text(
-                        text = text,
-                        style = AmountStyles.heroFor(text),
-                        color = c.textPrimary,
-                        maxLines = 1,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.weight(1f),
-                    )
+                    // Seleccionado = fondo de color, como texto marcado: la próxima tecla lo reemplaza.
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                        Text(
+                            text = text,
+                            style = AmountStyles.heroFor(text),
+                            color = c.textPrimary,
+                            maxLines = 1,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (state.replacing) c.accent.copy(alpha = 0.22f) else Color.Transparent)
+                                .clickable(role = Role.Button, onClickLabel = "Escribir otro monto", onClick = onSelectAmount)
+                                .padding(horizontal = 6.dp),
+                        )
+                    }
                 }
             }
             // Destino
