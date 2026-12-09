@@ -179,6 +179,10 @@ fun SettingsScreen(
             }
         }
 
+        Section("IA local") {
+            LocalAiSettings()
+        }
+
         Section("Respaldo") {
             Text(
                 "Tus ajustes, alertas e historial se guardan en tu cuenta de Google con el respaldo automático de Android. " +

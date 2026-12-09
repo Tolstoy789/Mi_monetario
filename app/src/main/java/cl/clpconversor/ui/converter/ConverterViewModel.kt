@@ -222,6 +222,14 @@ class ConverterViewModel @Inject constructor(
         savedState[KEY_TO] = instrument?.name
     }
 
+    /** Desde el asistente: "3 UF en dólares" deja 3 UF → USD en el conversor. */
+    fun applyQuery(amount: Double, from: Instrument?, to: Instrument?) {
+        touched = true
+        savedState[KEY_FROM] = from?.name
+        savedState[KEY_TO] = to?.name
+        setInput(ClpFormat.toRawInput(amount, from?.unitDecimals ?: 2), replaceNext = true)
+    }
+
     /** Desde el detalle de un indicador: "Convertir dólares" = 1 USD → CLP. */
     fun startFrom(instrument: Instrument) {
         touched = true

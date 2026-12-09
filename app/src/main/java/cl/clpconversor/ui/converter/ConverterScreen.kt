@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Share
@@ -70,6 +71,7 @@ import cl.clpconversor.core.format.ChileDates
 import cl.clpconversor.core.format.ClpFormat
 import cl.clpconversor.domain.model.Instrument
 import cl.clpconversor.domain.usecase.Equivalence
+import cl.clpconversor.ui.assistant.AssistantSheet
 import cl.clpconversor.ui.common.QuotesUiState
 import cl.clpconversor.ui.components.CurrencyAvatar
 import cl.clpconversor.ui.components.LiveStatusPill
@@ -93,6 +95,7 @@ fun ConverterScreen(
     onRefresh: () -> Unit,
     pendingSource: Instrument?,
     onPendingConsumed: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ConverterViewModel = hiltViewModel(),
 ) {
@@ -101,6 +104,7 @@ fun ConverterScreen(
     val context = LocalContext.current
     var picker by rememberSaveable { mutableStateOf<PickerFor?>(null) }
     var showAll by rememberSaveable { mutableStateOf(false) }
+    var showAssistant by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(pendingSource) {
         if (pendingSource != null) {
@@ -118,7 +122,7 @@ fun ConverterScreen(
                 .padding(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Header(quotesState, onRefresh)
+            Header(quotesState, onRefresh, onAsk = { showAssistant = true })
             if (quotesState.isOffline) OfflineBanner(quotesState.lastSync)
 
             HeroConverter(
@@ -174,6 +178,20 @@ fun ConverterScreen(
         )
     }
 
+    if (showAssistant) {
+        AssistantSheet(
+            onDismiss = { showAssistant = false },
+            onOpenInConverter = { query ->
+                viewModel.applyQuery(query.amount, query.from, query.to)
+                showAssistant = false
+            },
+            onOpenSettings = {
+                showAssistant = false
+                onOpenSettings()
+            },
+        )
+    }
+
     if (showAll) {
         AllCurrenciesSheet(
             amountLabel = (if (state.from == null) "$ " else "${state.from?.code} ") + state.inputDisplay,
@@ -188,7 +206,7 @@ fun ConverterScreen(
 }
 
 @Composable
-private fun Header(quotesState: QuotesUiState, onRefresh: () -> Unit) {
+private fun Header(quotesState: QuotesUiState, onRefresh: () -> Unit, onAsk: () -> Unit) {
     val c = ClpTheme.colors
     val now = rememberNow()
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -197,6 +215,18 @@ private fun Header(quotesState: QuotesUiState, onRefresh: () -> Unit) {
             Text("Conversor", style = MaterialTheme.typography.headlineSmall, color = c.textPrimary)
         }
         LiveStatusPill(quotesState.lastSync, quotesState.isRefreshing, quotesState.isOffline)
+        Spacer(Modifier.width(8.dp))
+        // Asistente: preguntas en lenguaje natural ("3 UF en dólares").
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(c.accent.copy(alpha = 0.16f))
+                .clickable(role = Role.Button, onClickLabel = "Preguntar al conversor", onClick = onAsk),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.AutoAwesome, contentDescription = "Preguntar al conversor", tint = c.accentText, modifier = Modifier.size(20.dp))
+        }
         Spacer(Modifier.width(8.dp))
         RefreshButton(quotesState.isRefreshing, onRefresh)
     }

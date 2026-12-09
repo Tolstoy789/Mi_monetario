@@ -20,6 +20,8 @@ android {
         val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
         versionCode = 1 + buildNumber
         versionName = "1.1.$buildNumber"
+        // La IA local (LiteRT-LM) trae bibliotecas nativas: sólo se incluyen las de teléfonos de 64 bits.
+        ndk { abiFilters += "arm64-v8a" }
     }
 
     signingConfigs {
@@ -97,6 +99,8 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+
+    implementation(libs.litertlm.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

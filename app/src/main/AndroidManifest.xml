@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Alertas de precio (Android 13+ lo pide al crear la primera alerta) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Descarga de la IA local (Gemma 4, ~2,6 GB) en primer plano con WorkManager -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".ClpConversorApp"
@@ -71,6 +74,20 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- IA local en GPU (LiteRT-LM): bibliotecas del fabricante, opcionales -->
+        <uses-native-library
+            android:name="libOpenCL.so"
+            android:required="false" />
+        <uses-native-library
+            android:name="libvndksupport.so"
+            android:required="false" />
+
+        <!-- Servicio de WorkManager para la descarga del modelo en primer plano -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
 
         <!-- WorkManager se configura desde ClpConversorApp para usar HiltWorkerFactory -->
         <provider

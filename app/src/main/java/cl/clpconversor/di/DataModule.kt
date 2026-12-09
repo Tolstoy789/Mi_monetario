@@ -2,9 +2,11 @@ package cl.clpconversor.di
 
 import android.content.Context
 import androidx.room.Room
+import cl.clpconversor.data.ai.LiteRtModelRepository
 import cl.clpconversor.data.local.AppDatabase
 import cl.clpconversor.data.local.QuotesDao
 import cl.clpconversor.data.repository.QuotesRepositoryImpl
+import cl.clpconversor.domain.assistant.LocalModelRepository
 import cl.clpconversor.domain.repository.QuotesRepository
 import dagger.Binds
 import dagger.Module
@@ -41,4 +43,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindQuotesRepository(impl: QuotesRepositoryImpl): QuotesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLocalModelRepository(impl: LiteRtModelRepository): LocalModelRepository
 }

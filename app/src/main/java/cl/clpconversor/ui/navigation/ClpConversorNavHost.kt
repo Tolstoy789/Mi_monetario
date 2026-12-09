@@ -109,6 +109,7 @@ fun ClpConversorNavHost() {
                     onRefresh = quotesViewModel::refresh,
                     pendingSource = (pendingLaunch as? LaunchRequest.Convert)?.from,
                     onPendingConsumed = quotesViewModel::consumeLaunch,
+                    onOpenSettings = openSettings,
                 )
             }
             composable<IndicatorsRoute> {
