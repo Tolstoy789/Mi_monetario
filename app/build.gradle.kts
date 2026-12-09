@@ -85,6 +85,9 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    // Hilt 2.58 (último compatible con AGP 8) lee metadatos de Kotlin con esta biblioteca:
+    // se fuerza la versión de Kotlin 2.4 para que entienda las clases del proyecto.
+    ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:${libs.versions.kotlin.get()}")
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
